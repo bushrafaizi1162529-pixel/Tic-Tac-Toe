@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Arena (Classic & Ultimate)</title>
+    <!-- Tailwind Browser Script used in original portfolio -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { margin: 0; background: #0a0e27; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; min-h: 100vh; padding: 20px; }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn-accent {
+            background: linear-gradient(135deg, #f472b6, #8b5cf6);
+            transition: all 0.3s ease;
+        }
+        .btn-accent:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(244, 114, 182, 0.4);
+        }
+        
+        /* Tic Tac Toe Styles */
+        .ttt-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid rgba(139, 92, 246, 0.5);
+        }
+        .ttt-cell {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .ttt-cell:hover:not(.taken) {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.6);
+            transform: scale(1.05);
+        }
+        .ttt-cell.x {
+            color: #f472b6;
+            text-shadow: 0 0 20px rgba(244, 114, 182, 0.6);
+        }
+        .ttt-cell.o {
+            color: #60a5fa;
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.6);
+        }
+        .ttt-cell.winner {
+            animation: winPulse 0.5s ease infinite alternate;
+            background: rgba(16, 185, 129, 0.3);
+            border-color: #10b981;
+        }
+        @keyframes winPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        .ttt-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        .ttt-status {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 10px;
+            text-align: center;
+        }
+        .ttt-status.x-turn {
+            color: #f472b6;
+            border: 1px solid rgba(244, 114, 182, 0.5);
+        }
+        .ttt-status.o-turn {
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+        .ttt-status.winner-status {
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.2);
+        }
+        .ttt-status.draw-status {
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.2);
+        }
+        .ttt-score {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        .ttt-score-item {
+            text-align: center;
+            padding: 10px 20px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 10px;
+            min-width: 80px;
+        }
+        .ttt-score-item.x-score {
+            border: 1px solid rgba(244, 114, 182, 0.5);
+        }
+        .ttt-score-item.o-score {
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+        .ttt-score-label {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+        .ttt-score-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .ttt-score-item.x-score .ttt-score-value {
+            color: #f472b6;
+        }
+        .ttt-score-item.o-score .ttt-score-value {
+            color: #60a5fa;
+        }
+        .ttt-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 640px) {
+            .ttt-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .ttt-cell {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+            .ttt-board {
+                padding: 10px;
+                gap: 6px;
+            }
+        }
+        
+        /* Ultimate Tic Tac Toe Styles */
+        .uttt-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .uttt-main-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 12px;
+            border-radius: 15px;
+            border: 3px solid rgba(139, 92, 246, 0.6);
+        }
+        .uttt-small-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 6px;
+            border-radius: 8px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .uttt-small-board.active {
+            border-color: rgba(16, 185, 129, 0.8);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .uttt-small-board.won-x {
+            background: rgba(244, 114, 182, 0.2);
+            border-color: rgba(244, 114, 182, 0.6);
+        }
+        .uttt-small-board.won-o {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: rgba(96, 165, 250, 0.6);
+        }
+        .uttt-small-board.draw-board {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+        .uttt-cell {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .uttt-cell:hover:not(.taken):not(.disabled) {
+            background: rgba(59, 130, 246, 0.3);
+            transform: scale(1.1);
+        }
+        .uttt-cell.x {
+            color: #f472b6;
+            text-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+        }
+        .uttt-cell.o {
+            color: #60a5fa;
+            text-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
+        }
+        .uttt-cell.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .uttt-board-winner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: bold;
+            text-shadow: 0 0 20px currentColor;
+            pointer-events: none;
+        }
+        .uttt-board-winner.x { color: #f472b6; }
+        .uttt-board-winner.o { color: #60a5fa; }
+        
+        .uttt-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        .uttt-status {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 8px;
+            text-align: center;
+        }
+        .uttt-status.x-turn {
+            color: #f472b6;
+            border: 1px solid rgba(244, 114, 182, 0.5);
+        }
+        .uttt-status.o-turn {
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+        .uttt-status.winner-status {
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.2);
+        }
+        .uttt-score {
+            display: flex;
+            gap: 10px;
+        }
+        .uttt-score-item {
+            text-align: center;
+            padding: 6px 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 8px;
+            min-width: 50px;
+        }
+        .uttt-score-item.x-score {
+            border: 1px solid rgba(244, 114, 182, 0.5);
+        }
+        .uttt-score-item.o-score {
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+        .uttt-score-label {
+            font-size: 10px;
+            color: #94a3b8;
+        }
+        .uttt-score-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .uttt-score-item.x-score .uttt-score-value { color: #f472b6; }
+        .uttt-score-item.o-score .uttt-score-value { color: #60a5fa; }
+        .uttt-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .demo-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+            width: 100%;
+            max-width: 800px;
+        }
+        .demo-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .demo-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+        @media (max-width: 640px) {
+            .uttt-cell {
+                width: 22px;
+                height: 22px;
+                font-size: 12px;
+            }
+            .uttt-small-board {
+                padding: 4px;
+                gap: 2px;
+            }
+            .uttt-main-board {
+                padding: 8px;
+                gap: 5px;
+            }
+            .uttt-board-winner {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Classic Tic-Tac-Toe Arena -->
+    <div class="demo-section">
+        <div class="demo-title">🎮 Classic Tic-Tac-Toe</div>
+        <div class="ttt-container">
+            <div class="ttt-board" id="ttt-board">
+                <!-- Dynamically generated via JS -->
+            </div>
+            <div class="ttt-info">
+                <div class="ttt-status x-turn" id="ttt-status">Player X's Turn</div>
+                <div class="ttt-score">
+                    <div class="ttt-score-item x-score">
+                        <div class="ttt-score-label">Player X</div>
+                        <div class="ttt-score-value" id="x-score">0</div>
+                    </div>
+                    <div class="ttt-score-item o-score">
+                        <div class="ttt-score-label">Player O</div>
+                        <div class="ttt-score-value" id="o-score">0</div>
+                    </div>
+                </div>
+                <div class="ttt-buttons">
+                    <button class="btn-primary px-4 py-1 rounded-full text-xs" onclick="tttResetGame()">🔄 New</button>
+                    <button class="btn-secondary px-4 py-1 rounded-full text-xs" onclick="tttResetAll()">🏆 Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ultimate 9-Boards Tic-Tac-Toe Arena -->
+    <div class="demo-section">
+        <div class="demo-title">🏆 Ultimate Tic-Tac-Toe (9 Boards)</div>
+        <div class="uttt-container">
+            <div class="uttt-main-board" id="uttt-main-board">
+                <!-- Dynamically generated 9x9 Layout via JS -->
+            </div>
+            <div class="uttt-info">
+                <div class="uttt-status x-turn" id="uttt-status">Player X's Turn</div>
+                <div class="uttt-score">
+                    <div class="uttt-score-item x-score">
+                        <div class="uttt-score-label">X</div>
+                        <div class="uttt-score-value" id="uttt-x-score">0</div>
+                    </div>
+                    <div class="uttt-score-item o-score">
+                        <div class="uttt-score-label">O</div>
+                        <div class="uttt-score-value" id="uttt-o-score">0</div>
+                    </div>
+                </div>
+                <div class="uttt-buttons">
+                    <button class="btn-accent px-4 py-1 rounded-full text-xs" onclick="utttResetGame()">🔄 New</button>
+                    <button class="btn-secondary px-4 py-1 rounded-full text-xs" onclick="utttResetAll()">🏆 Reset</button>
+                </div>
+            </div>
+            <p class="text-gray-500 text-xs text-center max-w-xs mt-3">Play in any board you want! Win small boards by getting 3 in a row. Win the game by winning 3 boards in a row!</p>
+        </div>
+    </div>
+
+    <script>
+        // ============ CLASSIC TIC TAC TOE GAME ============
+        var tttBoard = ['', '', '', '', '', '', '', '', ''];
+        var tttCurrentPlayer = 'X';
+        var tttGameActive = true;
+        var tttScores = { X: 0, O: 0 };
+        var tttWinningCombos = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        function tttInitGame() {
+            // Render basic Classic Board Markup first
+            const boardContainer = document.getElementById("ttt-board");
+            boardContainer.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                boardContainer.innerHTML += `<div class="ttt-cell" data-index="${i}" onclick="tttMakeMove(${i})"></div>`;
+            }
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            tttCurrentPlayer = 'X';
+            tttGameActive = true;
+            tttUpdateDisplay();
+        }
+
+        function tttMakeMove(index) {
+            if (!tttGameActive || tttBoard[index] !== '') return;
+            
+            tttBoard[index] = tttCurrentPlayer;
+            var cell = document.querySelectorAll('.ttt-cell')[index];
+            cell.textContent = tttCurrentPlayer;
+            cell.classList.add(tttCurrentPlayer.toLowerCase(), 'taken');
+            
+            var result = tttCheckWinner();
+            if (result) {
+                tttGameActive = false;
+                if (result === 'draw') {
+                    tttUpdateStatus("It's a Draw! 🤝", 'draw-status');
+                } else {
+                    tttScores[result]++;
+                    tttUpdateStatus('Player ' + result + ' Wins! 🎉', 'winner-status');
+                    tttHighlightWinner(result);
+                    tttUpdateScores();
+                }
+            } else {
+                tttCurrentPlayer = tttCurrentPlayer === 'X' ? 'O' : 'X';
+                tttUpdateStatus("Player " + tttCurrentPlayer + "'s Turn", tttCurrentPlayer.toLowerCase() + '-turn');
+            }
+        }
+
+        function tttCheckWinner() {
+            for (var i = 0; i < tttWinningCombos.length; i++) {
+                var combo = tttWinningCombos[i];
+                var a = combo[0], b = combo[1], c = combo[2];
+                if (tttBoard[a] && tttBoard[a] === tttBoard[b] && tttBoard[a] === tttBoard[c]) {
+                    return tttBoard[a];
+                }
+            }
+            if (tttBoard.every(function(cell) { return cell !== ''; })) {
+                return 'draw';
+            }
+            return null;
+        }
+
+        function tttHighlightWinner(winner) {
+            for (var i = 0; i < tttWinningCombos.length; i++) {
+                var combo = tttWinningCombos[i];
+                var a = combo[0], b = combo[1], c = combo[2];
+                if (tttBoard[a] === winner && tttBoard[b] === winner && tttBoard[c] === winner) {
+                    var cells = document.querySelectorAll('.ttt-cell');
+                    cells[a].classList.add('winner');
+                    cells[b].classList.add('winner');
+                    cells[c].classList.add('winner');
+                    break;
+                }
+            }
+        }
+
+        function tttUpdateStatus(message, className) {
+            var status = document.getElementById('ttt-status');
+            if (status) {
+                status.textContent = message;
+                status.className = 'ttt-status ' + className;
+            }
+        }
+
+        function tttUpdateScores() {
+            var xScore = document.getElementById('x-score');
+            var oScore = document.getElementById('o-score');
+            if (xScore) xScore.textContent = tttScores.X;
+            if (oScore) oScore.textContent = tttScores.O;
+        }
+
+        function tttUpdateDisplay() {
+            var cells = document.querySelectorAll('.ttt-cell');
+            cells.forEach(function(cell, index) {
+                cell.textContent = tttBoard[index];
+                cell.className = 'ttt-cell';
+                if (tttBoard[index]) {
+                    cell.classList.add(tttBoard[index].toLowerCase(), 'taken');
+                }
+            });
+            tttUpdateStatus("Player " + tttCurrentPlayer + "'s Turn", tttCurrentPlayer.toLowerCase() + '-turn');
+            tttUpdateScores();
+        }
+
+        function tttResetGame() {
+            tttInitGame();
+        }
+
+        function tttResetAll() {
+            tttScores = { X: 0, O: 0 };
+            tttInitGame();
+        }
+
+
+        // ============ ULTIMATE TIC TAC TOE GAME ============
+        var utttBoards = []; // 9 boards, each with 9 cells
+        var utttBoardWinners = []; // Winner of each small board
+        var utttCurrentPlayer = 'X';
+        var utttGameActive = true;
+        var utttScores = { X: 0, O: 0 };
+        var utttWinningCombos = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function utttInitGame() {
+            // Render 9 small boards
+            const utttMainBoard = document.getElementById("uttt-main-board");
+            utttMainBoard.innerHTML = '';
+            for (let b = 0; b < 9; b++) {
+                let boardHtml = `<div class="uttt-small-board" id="uttt-board-${b}" data-board="${b}">`;
+                for (let c = 0; c < 9; c++) {
+                    boardHtml += `<div class="uttt-cell" data-board="${b}" data-cell="${c}" onclick="utttMakeMove(${b},${c})"></div>`;
+                }
+                boardHtml += `</div>`;
+                utttMainBoard.innerHTML += boardHtml;
+            }
+
+            utttBoards = [];
+            utttBoardWinners = [];
+            for (var i = 0; i < 9; i++) {
+                utttBoards.push(['', '', '', '', '', '', '', '', '']);
+                utttBoardWinners.push('');
+            }
+            utttCurrentPlayer = 'X';
+            utttGameActive = true;
+            utttUpdateDisplay();
+        }
+
+        function utttMakeMove(boardIndex, cellIndex) {
+            if (!utttGameActive) return;
+            if (utttBoardWinners[boardIndex] !== '') return;
+            if (utttBoards[boardIndex][cellIndex] !== '') return;
+
+            utttBoards[boardIndex][cellIndex] = utttCurrentPlayer;
+
+            // Check if this small board is won
+            var boardWinner = utttCheckBoardWinner(boardIndex);
+            if (boardWinner) {
+                utttBoardWinners[boardIndex] = boardWinner;
+            }
+
+            // Check if the game is won
+            var gameWinner = utttCheckGameWinner();
+            if (gameWinner) {
+                utttGameActive = false;
+                if (gameWinner === 'draw') {
+                    utttUpdateStatus("It's a Draw! 🤝", 'draw-status');
+                } else {
+                    utttScores[gameWinner]++;
+                    utttUpdateStatus('Player ' + gameWinner + ' Wins! 🎉', 'winner-status');
+                    utttUpdateScores();
+                }
+            } else {
+                utttCurrentPlayer = utttCurrentPlayer === 'X' ? 'O' : 'X';
+                utttUpdateStateStatus("Player " + utttCurrentPlayer + "'s Turn", utttCurrentPlayer.toLowerCase() + '-turn');
+            }
+
+            utttUpdateDisplay();
+        }
+
+        function utttCheckBoardWinner(boardIndex) {
+            var board = utttBoards[boardIndex];
+            for (var i = 0; i < utttWinningCombos.length; i++) {
+                var combo = utttWinningCombos[i];
+                var a = combo[0], b = combo[1], c = combo[2];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            if (board.every(function(cell) { return cell !== ''; })) {
+                return 'D'; // Draw
+            }
+            return '';
+        }
+
+        function utttCheckGameWinner() {
+            for (var i = 0; i < utttWinningCombos.length; i++) {
+                var combo = utttWinningCombos[i];
+                var a = combo[0], b = combo[1], c = combo[2];
+                if (utttBoardWinners[a] && utttBoardWinners[a] !== 'D' && 
+                    utttBoardWinners[a] === utttBoardWinners[b] && 
+                    utttBoardWinners[a] === utttBoardWinners[c]) {
+                    return utttBoardWinners[a];
+                }
+            }
+            if (utttBoardWinners.every(function(w) { return w !== ''; })) {
+                return 'draw';
+            }
+            return null;
+        }
+
+        function utttUpdateDisplay() {
+            for (var b = 0; b < 9; b++) {
+                var boardEl = document.getElementById('uttt-board-' + b);
+                if (!boardEl) continue;
+                
+                boardEl.classList.remove('active', 'won-x', 'won-o', 'draw-board');
+                
+                if (utttBoardWinners[b] === 'X') {
+                    boardEl.classList.add('won-x');
+                } else if (utttBoardWinners[b] === 'O') {
+                    boardEl.classList.add('won-o');
+                } else if (utttBoardWinners[b] === 'D') {
+                    boardEl.classList.add('draw-board');
+                }
+                
+                // All non-won boards are active (free play)
+                if (utttGameActive && utttBoardWinners[b] === '') {
+                    boardEl.classList.add('active');
+                }
+
+                var cells = boardEl.querySelectorAll('.uttt-cell');
+                cells.forEach(function(cell, index) {
+                    var value = utttBoards[b][index];
+                    cell.textContent = value;
+                    cell.classList.remove('x', 'o', 'taken', 'disabled');
+                    if (value === 'X') {
+                        cell.classList.add('x', 'taken');
+                    } else if (value === 'O') {
+                        cell.classList.add('o', 'taken');
+                    }
+                    
+                    // Only disable cells in won boards
+                    if (utttBoardWinners[b] !== '') {
+                        cell.classList.add('disabled');
+                    }
+                });
+
+                // Show winner overlay on won boards
+                var existingOverlay = boardEl.querySelector('.uttt-board-winner');
+                if (existingOverlay) {
+                    existingOverlay.remove();
+                }
+                if (utttBoardWinners[b] === 'X' || utttBoardWinners[b] === 'O') {
+                    var overlay = document.createElement('div');
+                    overlay.className = 'uttt-board-winner ' + utttBoardWinners[b].toLowerCase();
+                    overlay.textContent = utttBoardWinners[b];
+                    boardEl.appendChild(overlay);
+                }
+            }
+            utttUpdateScores();
+        }
+
+        function utttUpdateStateStatus(message, className) {
+            var status = document.getElementById('uttt-status');
+            if (status) {
+                status.textContent = message;
+                status.className = 'uttt-status ' + className;
+            }
+        }
+
+        function utttUpdateScores() {
+            var xScore = document.getElementById('uttt-x-score');
+            var oScore = document.getElementById('uttt-o-score');
+            if (xScore) xScore.textContent = utttScores.X;
+            if (oScore) oScore.textContent = utttScores.O;
+        }
+
+        function utttResetGame() {
+            utttInitGame();
+        }
+
+        function utttResetAll() {
+            utttScores = { X: 0, O: 0 };
+            utttInitGame();
+        }
+
+        // Initialize games on page load
+        window.onload = function() {
+            tttInitGame();
+            utttInitGame();
+        };
+    </script>
+</body>
+</html>
